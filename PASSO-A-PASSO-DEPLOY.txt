@@ -1,0 +1,99 @@
+================================================================================
+              📝 PASSO A PASSO PARA FAZER DEPLOY NO RENDER
+================================================================================
+
+Você já tem o PostgreSQL criado! ✅
+
+Agora só falta criar o Web Service:
+
+================================================================================
+  PASSO 1: NO RENDER.COM (AGORA)
+================================================================================
+
+1. Clique em "+ Add new" > "Web Service"
+
+2. Vai abrir uma tela pedindo para conectar repositório
+   → Clique em "Connect GitHub" (ou GitLab/Bitbucket)
+   → Autorize o Render acessar seu GitHub
+   → Selecione o repositório onde você subiu o código
+   
+   SE NÃO SUBIU O CÓDIGO NO GITHUB AINDA:
+   → Veja PASSO 0 abaixo
+
+3. Depois de conectar o repositório, configure:
+
+   Name: sistema-financeiro
+   
+   Region: Oregon (US West) - mesma região do seu banco
+   
+   Branch: main (ou master, dependendo do seu repo)
+   
+   Root Directory: (deixe vazio)
+   
+   Runtime: Node
+   
+   Build Command: npm install
+   
+   Start Command: npm start
+
+4. Clique em "Advanced" e vá em "Environment Variables"
+   
+   Clique "Add Environment Variable":
+   
+   Name: DATABASE_URL
+   Value: postgresql://financeiro:VLbpi76CW8od6JocZUjpQXmipX7mFj7f@dpg-d40j1i7gi27c73fk43ig-a.oregon-postgres.render.com/financeiro_ub7t
+   
+   (Use a URL EXTERNA, não a interna!)
+
+5. Clique em "Create Web Service"
+
+6. Aguarde o deploy terminar (pode levar 2-5 minutos)
+
+================================================================================
+  PASSO 0: SUBIR CÓDIGO NO GITHUB (SE AINDA NÃO FEZ)
+================================================================================
+
+Se você ainda não tem o código no GitHub:
+
+1. Instale o Git: https://git-scm.com/downloads
+
+2. No terminal, vá até a pasta do projeto:
+   cd F:\Financeiro
+
+3. Execute:
+   git init
+   git add .
+   git commit -m "Sistema financeiro com PostgreSQL"
+   
+4. Crie um repositório no GitHub: github.com/new
+
+5. Depois:
+   git remote add origin https://github.com/SEU_USUARIO/seu-repo.git
+   git branch -M main
+   git push -u origin main
+
+================================================================================
+  ⚠️ IMPORTANTE: USE A URL EXTERNA DO BANCO
+================================================================================
+
+No Render, use a URL EXTERNA (não a interna):
+
+CORRETO:
+postgresql://financeiro:VLbpi76CW8od6JocZUjpQXmipX7mFj7f@dpg-d40j1i7gi27c73fk43ig-a.oregon-postgres.render.com/financeiro_ub7t
+
+ERRADO:
+postgresql://financeiro:VLbpi76CW8od6JocZUjpQXmipX7mFj7f@dpg-d40j1i7gi27c73fk43ig-a/financeiro_ub7t
+
+================================================================================
+                          🎉 PRONTO!
+================================================================================
+
+Depois do deploy, seu sistema estará em:
+https://sistema-financeiro.onrender.com
+
+Credenciais:
+- Usuário: admin
+- Senha: admin
+
+================================================================================
+

@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Sistema Financeiro</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+        .container { max-width: 1200px; margin: 0 auto; padding: 20px; }
+        nav {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 15px 30px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+        }
+        nav h1 { display: inline-block; color: #667eea; font-size: 24px; margin-right: 30px; }
+        nav a {
+            color: #555; text-decoration: none; margin: 0 15px;
+            padding: 8px 15px; border-radius: 5px; transition: all 0.3s;
+        }
+        nav a:hover { background: #667eea; color: white; }
+        nav .user-info { float: right; }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white; padding: 25px; border-radius: 15px;
+            text-align: center; box-shadow: 0 5px 20px rgba(0,0,0,0.15);
+        }
+        .stat-card.green { background: linear-gradient(135deg, #10b981 0%, #059669 100%); }
+        .stat-card.red { background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%); }
+        .stat-card.blue { background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%); }
+        .stat-card.yellow { background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); }
+        .stat-card h3 { font-size: 14px; opacity: 0.9; margin-bottom: 10px; text-transform: uppercase; }
+        .stat-card .value { font-size: 32px; font-weight: bold; }
+        .card {
+            background: white; border-radius: 15px; padding: 25px;
+            margin-bottom: 20px; box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            animation: slideIn 0.3s ease-out;
+        }
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid #e5e7eb; }
+        th { background: #f9fafb; color: #555; font-weight: 600; text-transform: uppercase; font-size: 12px; }
+        tr:hover { background: #f9fafb; }
+        .badge {
+            padding: 4px 12px; border-radius: 20px; font-size: 12px;
+            font-weight: 600; display: inline-block;
+        }
+        .badge-success { background: #d1fae5; color: #065f46; }
+        .badge-danger { background: #fee2e2; color: #991b1b; }
+        .btn { padding: 8px 15px; border: none; border-radius: 8px; cursor: pointer; font-size: 13px; }
+        .btn-primary { background: #667eea; color: white; }
+        .btn-success { background: #10b981; color: white; }
+        .btn:hover { opacity: 0.9; }
+        .chart-container { margin-top: 20px; padding: 20px; background: #f9fafb; border-radius: 10px; }
+    </style>
+</head>
+<body>
+    <nav>
+        <h1>💰 Sistema Financeiro</h1>
+        <a href="/dashboard">Dashboard</a>
+        <a href="/transacoes">Transações</a>
+        <a href="/categorias">Categorias</a>
+        <div class="user-info">
+            <span>Olá, <%= username %>! </span>
+            <a href="/logout">Sair</a>
+        </div>
+    </nav>
+    
+    <div class="container">
+        <h2 style="color: white; margin-bottom: 20px;">Dashboard</h2>
+        
+        <div class="stats-grid">
+            <div class="stat-card green">
+                <h3>Total Receitas</h3>
+                <div class="value"><%= formatCurrency(totalReceitas) %></div>
+            </div>
+            <div class="stat-card red">
+                <h3>Total Despesas</h3>
+                <div class="value"><%= formatCurrency(totalDespesas) %></div>
+            </div>
+            <div class="stat-card blue">
+                <h3>Saldo Atual</h3>
+                <div class="value"><%= formatCurrency(saldo) %></div>
+            </div>
+            <div class="stat-card yellow">
+                <h3>Saldo Previsto</h3>
+                <div class="value"><%= formatCurrency(previsaoSaldo) %></div>
+            </div>
+        </div>
+        
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px;">
+            <div class="stat-card" style="background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%);">
+                <h3>A Receber</h3>
+                <div class="value"><%= formatCurrency(totalReceber) %></div>
+            </div>
+            <div class="stat-card" style="background: linear-gradient(135deg, #f97316 0%, #ea580c 100%);">
+                <h3>A Pagar</h3>
+                <div class="value"><%= formatCurrency(totalPagar) %></div>
+            </div>
+        </div>
+        
+        <div class="card">
+            <h3 style="margin-bottom: 15px; color: #667eea;">Transações Recentes</h3>
+            
+            <!-- Filtros -->
+            <form method="GET" action="/dashboard" style="margin-bottom: 20px; display: flex; gap: 10px; flex-wrap: wrap;">
+                <select name="categoria" style="padding: 8px; border: 2px solid #e5e7eb; border-radius: 8px; font-size: 14px;">
+                    <option value="">Todas as Categorias</option>
+                    <% categorias && categorias.forEach(function(c) { %>
+                        <option value="<%= c.id %>" <%= filtros.categoria == c.id ? 'selected' : '' %>><%= c.nome %></option>
+                    <% }) %>
+                </select>
+                
+                <select name="mes" style="padding: 8px; border: 2px solid #e5e7eb; border-radius: 8px; font-size: 14px;">
+                    <option value="">Todos os Meses</option>
+                    <option value="01" <%= filtros.mes == '01' ? 'selected' : '' %>>Janeiro</option>
+                    <option value="02" <%= filtros.mes == '02' ? 'selected' : '' %>>Fevereiro</option>
+                    <option value="03" <%= filtros.mes == '03' ? 'selected' : '' %>>Março</option>
+                    <option value="04" <%= filtros.mes == '04' ? 'selected' : '' %>>Abril</option>
+                    <option value="05" <%= filtros.mes == '05' ? 'selected' : '' %>>Maio</option>
+                    <option value="06" <%= filtros.mes == '06' ? 'selected' : '' %>>Junho</option>
+                    <option value="07" <%= filtros.mes == '07' ? 'selected' : '' %>>Julho</option>
+                    <option value="08" <%= filtros.mes == '08' ? 'selected' : '' %>>Agosto</option>
+                    <option value="09" <%= filtros.mes == '09' ? 'selected' : '' %>>Setembro</option>
+                    <option value="10" <%= filtros.mes == '10' ? 'selected' : '' %>>Outubro</option>
+                    <option value="11" <%= filtros.mes == '11' ? 'selected' : '' %>>Novembro</option>
+                    <option value="12" <%= filtros.mes == '12' ? 'selected' : '' %>>Dezembro</option>
+                </select>
+                
+                <input type="number" name="ano" placeholder="Ano" value="<%= filtros.ano %>" min="2020" max="2099" 
+                       style="padding: 8px; border: 2px solid #e5e7eb; border-radius: 8px; font-size: 14px;">
+                
+                <select name="status" style="padding: 8px; border: 2px solid #e5e7eb; border-radius: 8px; font-size: 14px;">
+                    <option value="">Todos os Status</option>
+                    <option value="0" <%= filtros.status == '0' ? 'selected' : '' %>>Pendente</option>
+                    <option value="1" <%= filtros.status == '1' ? 'selected' : '' %>>Pago/Recebido</option>
+                </select>
+                
+                <button type="submit" style="padding: 8px 20px; background: #667eea; color: white; border: none; border-radius: 8px; cursor: pointer; font-size: 14px;">
+                    Filtrar
+                </button>
+            </form>
+            
+            <% if (transacoes.length > 0) { %>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Data</th>
+                            <th>Descrição</th>
+                            <th>Categoria</th>
+                            <th>Valor</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <% transacoes.forEach(function(t) { %>
+                            <tr>
+                                <td><%= t.data %></td>
+                                <td><%= t.descricao %></td>
+                                <td>
+                                    <% if (t.categoria_nome) { %>
+                                        <span style="background: <%= t.cor || '#e5e7eb' %>; padding: 4px 8px; border-radius: 4px; font-size: 11px;">
+                                            <%= t.categoria_nome %>
+                                        </span>
+                                    <% } %>
+                                </td>
+                                <td style="color: <%= t.tipo === 'receita' ? '#10b981' : '#ef4444' %>; font-weight: 600;">
+                                    <%= t.tipo === 'receita' ? '+' : '-' %> <%= formatCurrency(t.valor) %>
+                                </td>
+                                <td>
+                                    <% if (t.pago) { %>
+                                        <span class="badge badge-success"><%= t.tipo === 'receita' ? 'Recebido' : 'Pago' %></span>
+                                    <% } else { %>
+                                        <span class="badge badge-danger"><%= t.tipo === 'receita' ? 'A Receber' : 'A Pagar' %></span>
+                                    <% } %>
+                                </td>
+                            </tr>
+                        <% }) %>
+                    </tbody>
+                </table>
+            <% } else { %>
+                <p style="color: #999; text-align: center; padding: 20px;">Nenhuma transação encontrada</p>
+            <% } %>
+        </div>
+        
+        <% if (despesasCategoria.length > 0) { %>
+            <div class="card">
+                <h3 style="margin-bottom: 15px; color: #667eea;">Despesas por Categoria</h3>
+                <div class="chart-container">
+                    <% despesasCategoria.forEach(function(d) { %>
+                        <div style="margin-bottom: 15px;">
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
+                                <span><strong><%= d.nome %></strong></span>
+                                <span><strong><%= formatCurrency(d.total) %></strong></span>
+                            </div>
+                            <div style="height: 8px; background: #e5e7eb; border-radius: 10px; overflow: hidden;">
+                                <% var totalGeral = despesasCategoria.reduce((sum, x) => sum + (parseFloat(x.total) || 0), 0); %>
+                                <% var percentual = totalGeral > 0 ? ((parseFloat(d.total) / totalGeral) * 100).toFixed(2) : 0; %>
+                                <div style="height: 100%; background: <%= d.cor || '#667eea' %>; width: <%= percentual %>%"></div>
+                            </div>
+                        </div>
+                    <% }) %>
+                </div>
+            </div>
+        <% } %>
+    </div>
+</body>
+</html>
+
